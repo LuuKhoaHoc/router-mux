@@ -7,16 +7,17 @@ One local endpoint, OpenAI- **and** Anthropic-compatible, in front of all your A
 - **Effort per request.** `#high` at the start of a message, `x-mux-effort` header, `model@high` suffix, or a live `router-mux effort set`.
 - **Fast mode on/off.** `service_tier: priority` where the provider supports it, switchable globally, per provider or per client, no restart.
 - **Secure by default.** Loopback bind, mandatory token, Host/Origin gates, key references instead of key values, optional outbound secret redaction. See [SECURITY.md](SECURITY.md).
-- **Small.** Python 3.11+, standard library only (PyYAML optional, to read omp/Hermes YAML during discovery).
+- **Small.** One static Go binary, no runtime to install. Two dependencies: `BurntSushi/toml` and `yaml.v3`.
 
-> **Status: 0.1, experimental.** Built for one person's setup first, now being opened up. Expect rough edges and breaking changes. The `claude-oauth`, `codex-login` and `zed` providers reuse personal subscription logins and may violate vendor terms; they are off by default. Read the [warning](#experimental-providers-use-at-your-own-risk) before enabling them.
+> **Status: 0.2, experimental.** Built for one person's setup first, now being opened up. 0.2 is a Go port of the 0.1 Python version (tag `python-v0.1.1`) and was checked against it: golden vectors, 221 HTTP cases and 47 CLI commands give identical results ([conformance/](conformance/)). Expect rough edges and breaking changes. The `claude-oauth`, `codex-login` and `zed` providers reuse personal subscription logins and may violate vendor terms; they are off by default. Read the [warning](#experimental-providers-use-at-your-own-risk) before enabling them.
 
 ## Install
 
 ```bash
-uv tool install git+https://github.com/LuuKhoaHoc/router-mux     # or pipx install ...
-uv tool install .                                                  # from a checkout
+go install github.com/LuuKhoaHoc/router-mux/cmd/router-mux@latest   # needs Go 1.26+
 ```
+
+Or download a binary for Linux, macOS or Windows from the [releases](https://github.com/LuuKhoaHoc/router-mux/releases) page (check it against `checksums.txt`), put it on your `PATH`, and run `router-mux --version`.
 
 ## Quick start
 
@@ -107,14 +108,14 @@ and add the provider yourself. The mux never refreshes these logins; when one ex
 ## Development
 
 ```bash
-uv run --with pytest --with pyyaml python -m pytest -q    # offline
+go vet ./... && go test -race ./...    # offline
 ```
 
-Tests run the real server against a fake upstream; nothing touches the network or your real config (`ROUTER_MUX_HOME` is redirected).
+Tests run against golden vectors recorded from the Python version and against fake upstreams; nothing touches the network or your real config (`ROUTER_MUX_HOME` is redirected). Behaviour checks against the Python reference: [conformance/](conformance/).
 
 ## Roadmap
 
-Under consideration: cross-provider failover before the first byte, a per-provider spend ledger, a Windows service helper. A Go/Rust rewrite only if profiling ever shows the Python server is the bottleneck (in the author's setup, upstream latency is practically all of the request time).
+Under consideration: cross-provider failover before the first byte, a per-provider spend ledger, a Windows service helper.
 
 ## License
 
