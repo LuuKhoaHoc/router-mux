@@ -1,0 +1,97 @@
+# Complete router-mux example. Copy to ~/.config/router-mux/config.toml (router-mux init writes a shorter one).
+# Keys are never written here: env:NAME, file:/path, key:/other/tool.json#path.to.key, cmd:some command.
+
+[server]
+host = "127.0.0.1"
+port = 18780
+# allow_remote = true            # binding anything but loopback; needs a token and ideally TLS in front
+# allowed_hosts = ["mux.lan"]    # extra Host header values
+# allowed_origins = []           # browser origins allowed to call the mux (default: none)
+# max_body_mb = 64
+
+[auth]
+# token_file = "~/.config/router-mux/token"
+# extra_tokens = ["env:SECOND_TOKEN"]     # e.g. one token per machine, so you can revoke one
+
+[defaults]
+provider = "openai"              # for model ids without a provider/ prefix
+# messages_provider = "claude"   # bare Anthropic ids (claude-sonnet-5-5) sent to /v1/messages go to this anthropic/claude-oauth provider
+
+[effort]
+default = "medium"
+force = false                    # true: also overwrite the client's own reasoning_effort
+[effort.clients]
+codex_desktop = "high"
+[effort.models]
+"openai/gpt-5-mini" = "low"
+
+[fast]
+default = true
+[fast.clients]
+codex_desktop = false
+
+[security]
+redact_outbound = true           # strip secrets from prompts before they leave the machine
+redact_patterns = true
+redact_env = ["GITLAB_TOKEN", "AWS_SECRET_ACCESS_KEY"]
+
+[log]
+ledger = true
+ledger_max_mb = 20
+
+[aliases]
+quick = "openai/gpt-5-mini@low"
+think = "claude/claude-sonnet-5-5@high"
+
+[providers.openai]
+kind = "openai"
+base_url = "https://api.openai.com/v1"
+api_key = "env:OPENAI_API_KEY"
+efforts = ["low", "medium", "high"]
+effort_models = ["gpt-5*", "o*"]
+fast = true
+fast_models = ["gpt-5*"]
+# fast_suffix = true             # also read a trailing -fast on the id (gpt-5-mini-fast == gpt-5-mini@fast)
+# effort = "medium"              # default for this provider when the client sent none ...
+# effort_endpoints = ["chat"]    # ... only on these endpoints (chat, responses, messages)
+# listed = false                 # routable, but left out of /v1/models
+# effort_style = "suffix"        # for gateways that take the level in the id (gemini-x-high) ...
+# effort_style_models = ["ag/gemini*"]  # ... only for these ids
+
+[providers.claude]
+kind = "anthropic"
+api_key = "env:ANTHROPIC_API_KEY"
+efforts = ["low", "medium", "high"]
+
+[providers.openrouter]
+kind = "openai"
+base_url = "https://openrouter.ai/api/v1"
+api_key = "env:OPENROUTER_API_KEY"
+efforts = []                     # never send a reasoning level to this provider
+
+[providers.ollama]
+kind = "openai"
+base_url = "http://127.0.0.1:11434/v1"   # no key; plain http is fine for local hosts
+efforts = []
+
+[providers.gateway]              # reuse a key stored in another tool's own config
+kind = "openai"
+base_url = "https://gateway.example/v1"
+api_key = "key:~/.config/opencode/opencode.jsonc#provider.gateway.options.apiKey"
+fix_empty_stream = true          # retry once when a stream ends without any content
+hide_models = ["internal-*"]     # do not list these in /v1/models
+timeout = 600
+
+# --- EXPERIMENTAL: personal subscription logins. May violate vendor terms. See SECURITY.md. ---
+# [experimental]
+# accept_risk = true
+#
+# [providers.claude-login]
+# kind = "claude-oauth"
+# token_cmd = "omp token anthropic"        # or credentials_file = "~/.claude/.credentials.json"
+#
+# [providers.codex]
+# kind = "codex-login"
+#
+# [providers.zed]
+# kind = "zed"

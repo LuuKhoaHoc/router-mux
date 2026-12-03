@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.bak*
+*.router-mux.tmp
+.env
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+.venv/
