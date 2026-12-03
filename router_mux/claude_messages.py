@@ -37,7 +37,7 @@ def relay(j, handler, up):
     h = up.headers()
     extra = handler.headers.get("anthropic-beta")
     if extra:  # keep the client's betas (context-1m, effort, ...) on top of the OAuth ones
-        h["anthropic-beta"] = ",".join(dict.fromkeys(h["anthropic-beta"].split(",") + extra.split(",")))
+        h["anthropic-beta"] = ",".join(dict.fromkeys(b for b in (h.get("anthropic-beta") or "").split(",") + extra.split(",") if b))
     path = handler.path[handler.path.index("/messages"):]  # /messages or /messages/count_tokens
     try:
         r = pool.open(up.api + path, json.dumps(j).encode(), h)

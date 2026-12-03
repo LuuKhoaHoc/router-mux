@@ -137,3 +137,15 @@ def test_discover_reads_tools_without_copying_keys(home, monkeypatch):
     assert "LITERAL-SECRET" not in rendered
     from router_mux import config
     assert not config.parse(rendered).errors, config.parse(rendered).errors  # what discover writes is valid config
+
+
+def test_link_keeps_crlf_files_byte_exact(home, tmp_path):
+    p = tmp_path / ".codex" / "config.toml"
+    p.parent.mkdir(parents=True)
+    p.write_bytes(b'model = "x"\r\n')
+    plan = link.plan_link("codex", home=tmp_path, base_url="http://127.0.0.1:18780/v1", token="t", models=[])
+    assert plan.old == 'model = "x"\r\n'
+    link.apply(plan)
+    assert p.read_bytes().startswith(b'model = "x"\r\n\n# >>> router-mux')
+    link.apply(link.plan_unlink("codex", home=tmp_path), linking=False)
+    assert p.read_bytes() == b'model = "x"\r\n'

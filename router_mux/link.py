@@ -83,7 +83,8 @@ def _strip_hash(text):
 
 def _read(p):
     try:
-        return p.read_text(encoding="utf-8"), False
+        with open(p, encoding="utf-8", newline="") as f:  # newline="": keep CRLF files byte-exact
+            return f.read(), False
     except FileNotFoundError:
         return "", True
 
@@ -240,7 +241,7 @@ def apply(plan: Plan, linking=True):
         plan.path.parent.mkdir(parents=True, exist_ok=True)
     tmp = plan.path.with_name(plan.path.name + ".router-mux.tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
         f.write(plan.new)
     os.replace(tmp, plan.path)
     if linking:
