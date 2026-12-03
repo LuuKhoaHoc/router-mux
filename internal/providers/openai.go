@@ -98,6 +98,9 @@ func (p *OpenAI) ApplyEffort(c *provider.Ctx, level string) {
 func (p *OpenAI) Serve(ctx context.Context, c *provider.Ctx, w http.ResponseWriter) error {
 	data := c.Body
 	if c.J != nil {
+		if c.Endpoint == "responses" {
+			dropForeignReasoning(c.J)
+		}
 		data = jsonx.MustMarshal(c.J)
 	}
 	timeout := time.Duration(p.Cfg().Int("timeout", 600)) * time.Second

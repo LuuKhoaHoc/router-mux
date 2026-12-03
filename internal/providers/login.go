@@ -27,6 +27,7 @@ func (p *responsesOnly) ApplyEffort(c *provider.Ctx, level string) {
 func (p *responsesOnly) Serve(ctx context.Context, c *provider.Ctx, w http.ResponseWriter) error {
 	switch c.Endpoint {
 	case "responses":
+		dropForeignReasoning(c.J)
 		return p.stream(ctx, c.J, w)
 	case "chat":
 		return chatbridge.Serve(ctx, c.J, w, pipeOpen(p.stream), p.chatDefaultEf)
