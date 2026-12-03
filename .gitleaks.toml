@@ -1,0 +1,8 @@
+title = "router-mux"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Golden vectors hold synthetic secrets (fake keys, a dummy PEM block) to check that redaction catches them"
+paths = ['''internal/golden/.*\.json''']
